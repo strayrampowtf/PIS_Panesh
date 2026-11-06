@@ -35,28 +35,23 @@ class Driver:
 
     @staticmethod
     def validate_last_name(last_name):
-        if not isinstance(last_name, str): # строка ли ?
-            raise TypeError("Фамилия должна быть строкой")
-
-        if not last_name.strip():
-            raise ValueError("Фамилия не может быть пустой")
+        Driver._validate_required_string(last_name, "Фамилия")
 
     @staticmethod
     def validate_first_name(first_name):
-        if not isinstance(first_name, str):
-            raise TypeError("Имя должно быть строкой")
-
-        if not first_name.strip():
-            raise ValueError("Имя не может быть пустым")
+        Driver._validate_required_string(first_name, "Имя")
 
     @staticmethod
     def validate_patronymic(patronymic):
         if patronymic is None:
             return
 
-        if not isinstance(patronymic, str):
-            raise TypeError("Отчество должно быть строкой или None")
+        Driver._validate_required_string(patronymic, "Отчество")
 
-        if not patronymic.strip():
-            raise ValueError("Отчество не может быть пустым")
+    @staticmethod
+    def _validate_required_string(value, field_name):
+        if not isinstance(value, str):
+            raise TypeError(f"{field_name}: требуется строка")
 
+        if not value.strip():
+            raise ValueError(f"{field_name}: значение не может быть пустым")
