@@ -108,3 +108,30 @@ class Driver:
             values["patronymic"],
             values["experience_years"],
         )
+
+    def __str__(self):
+        full_name = f"{self.last_name} {self.first_name}"
+
+        if self.patronymic is not None:
+            full_name = f"{full_name} {self.patronymic}"
+
+        return f"{full_name}, стаж: {self.experience_years} лет"
+
+    def to_short_string(self):
+        initials = f"{self.first_name[0]}."
+
+        if self.patronymic is not None:
+            initials = f"{initials}{self.patronymic[0]}."
+
+        return f"{self.last_name} {initials}"
+
+    def __eq__(self, other):
+        if not isinstance(other, Driver):
+            return NotImplemented
+
+        return (
+            self.last_name == other.last_name
+            and self.first_name == other.first_name
+            and self.patronymic == other.patronymic
+            and self.experience_years == other.experience_years
+        )
