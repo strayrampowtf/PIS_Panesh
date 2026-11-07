@@ -1,5 +1,9 @@
 import json
 
+from driver_mapper import DriverMapper
+from field_validator import FieldValidator
+
+
 class Driver:
     def __init__(self, last_name, first_name, patronymic, experience_years):
         Driver.validate_last_name(last_name)
@@ -7,13 +11,24 @@ class Driver:
         Driver.validate_patronymic(patronymic)
         Driver.validate_experience(experience_years)
 
-        self.__last_name = last_name
-        self.__first_name = first_name
-        self.__patronymic = patronymic
+        self.__summary = DriverMapper.to_summary(
+            last_name,
+            first_name,
+            patronymic,
+        )
+
+        self.__first_name = first_name.strip()
+
+        if patronymic is None:
+            self.__patronymic = None
+        else:
+            self.__patronymic = patronymic.strip()
+
         self.__experience_years = experience_years
+
     @property
     def last_name(self):
-        return self.__last_name
+        return self.__summary.last_name
 
     @property
     def first_name(self):
@@ -28,35 +43,21 @@ class Driver:
         return self.__experience_years
 
     @staticmethod
-    def validate_experience(experience_years):
-        if type(experience_years) is not int:
-            raise TypeError("Стаж должен быть целым числом")
-
-        if experience_years < 0:
-            raise ValueError("Стаж не может быть отрицательным")
-
-    @staticmethod
     def validate_last_name(last_name):
-        Driver._validate_required_string(last_name, "Фамилия")
+        FieldValidator.validate_required_string(last_name, "Фамилия")
 
     @staticmethod
     def validate_first_name(first_name):
-        Driver._validate_required_string(first_name, "Имя")
+        FieldValidator.validate_required_string(first_name, "Имя")
 
     @staticmethod
     def validate_patronymic(patronymic):
-        if patronymic is None:
-            return
-
-        Driver._validate_required_string(patronymic, "Отчество")
+        FieldValidator.validate_optional_string(patronymic, "Отчество")
 
     @staticmethod
-    def _validate_required_string(value, field_name):
-        if not isinstance(value, str):
-            raise TypeError(f"{field_name}: требуется строка")
+    def validate_experience(experience_years):
+        FieldValidator.validate_experience(experience_years)
 
-        if not value.strip():
-            raise ValueError(f"{field_name}: значение не может быть пустым")
     @classmethod
     def from_string(cls, data):
         if not isinstance(data, str):
@@ -65,7 +66,9 @@ class Driver:
         parts = data.split(";")
 
         if len(parts) != 4:
-            raise ValueError("Строка должна содержать четыре значения через точку с запятой")
+            raise ValueError(
+                "Строка должна содержать четыре значения через точку с запятой"
+            )
 
         last_name, first_name, patronymic, experience_text = parts
 
@@ -75,7 +78,9 @@ class Driver:
         try:
             experience_years = int(experience_text)
         except ValueError:
-            raise ValueError("Стаж в строке должен быть целым числом") from None
+            raise ValueError(
+                "Стаж в строке должен быть целым числом"
+            ) from None
 
         return cls(last_name, first_name, patronymic, experience_years)
 
@@ -90,7 +95,9 @@ class Driver:
             raise ValueError("Некорректный формат JSON") from None
 
         if not isinstance(values, dict):
-            raise ValueError("JSON должен содержать объект с полями водителя")
+            raise ValueError(
+                "JSON должен содержать объект с полями водителя"
+            )
 
         required_fields = {
             "last_name",
@@ -100,7 +107,9 @@ class Driver:
         }
 
         if set(values) != required_fields:
-            raise ValueError("JSON должен содержать только четыре поля водителя")
+            raise ValueError(
+                "JSON должен содержать только четыре поля водителя"
+            )
 
         return cls(
             values["last_name"],
@@ -109,6 +118,9 @@ class Driver:
             values["experience_years"],
         )
 
+    def to_short_string(self):
+        return self.__summary.to_short_string()
+
     def __str__(self):
         full_name = f"{self.last_name} {self.first_name}"
 
@@ -116,14 +128,6 @@ class Driver:
             full_name = f"{full_name} {self.patronymic}"
 
         return f"{full_name}, стаж: {self.experience_years} лет"
-
-    def to_short_string(self):
-        initials = f"{self.first_name[0]}."
-
-        if self.patronymic is not None:
-            initials = f"{initials}{self.patronymic[0]}."
-
-        return f"{self.last_name} {initials}"
 
     def __eq__(self, other):
         if not isinstance(other, Driver):
