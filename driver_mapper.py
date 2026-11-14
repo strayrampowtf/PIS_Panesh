@@ -1,7 +1,7 @@
 import json
 
 from driver_summary import DriverSummary
-from field_validator import FieldValidator
+
 
 
 class DriverMapper:
@@ -62,21 +62,18 @@ class DriverMapper:
             "Ожидается строка, словарь, список или кортеж"
         )
 
+
     @staticmethod
-    def to_summary(last_name, first_name, patronymic):
-        FieldValidator.validate_required_string(last_name, "Фамилия")
-        FieldValidator.validate_required_string(first_name, "Имя")
-        FieldValidator.validate_optional_string(patronymic, "Отчество")
+    def to_summary(driver):
+        first_initial = driver.first_name[0]
 
-        first_initial = first_name.strip()[0]
-
-        if patronymic is None:
+        if driver.patronymic is None:
             patronymic_initial = None
         else:
-            patronymic_initial = patronymic.strip()[0]
+            patronymic_initial = driver.patronymic[0]
 
         return DriverSummary(
-            last_name,
+            driver.last_name,
             first_initial,
             patronymic_initial,
         )

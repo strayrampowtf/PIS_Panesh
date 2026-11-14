@@ -21,3 +21,4 @@ third = Driver("Иванов;Иван;;10")
 
 print(first == second)
 print(first == third)
+

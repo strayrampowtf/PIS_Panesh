@@ -1,5 +1,3 @@
-from driver_mapper import DriverMapper
-from field_validator import FieldValidator
 
 from driver_mapper import DriverMapper
 from field_validator import FieldValidator
@@ -28,7 +26,7 @@ class Driver:
 
     @property
     def last_name(self):
-        return self.__summary.last_name
+        return self.__last_name
 
     @property
     def first_name(self):
@@ -59,12 +57,7 @@ class Driver:
         FieldValidator.validate_experience(experience_years)
 
     def to_short_string(self):
-        summary = DriverMapper.to_summary(
-            self.last_name,
-            self.first_name,
-            self.patronymic,
-        )
-
+        summary = DriverMapper.to_summary(self)
         return summary.to_short_string()
 
     def __str__(self):
