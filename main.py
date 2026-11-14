@@ -14,3 +14,10 @@ driver = Driver(data)
 
 print(driver)
 print(driver.to_short_string())
+
+first = Driver("Иванов;Иван;;5")
+second = Driver("Иванов;Иван;;5")
+third = Driver("Иванов;Иван;;10")
+
+print(first == second)
+print(first == third)
