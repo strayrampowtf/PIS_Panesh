@@ -77,3 +77,11 @@ class DriverMapper:
             first_initial,
             patronymic_initial,
         )
+    @staticmethod
+    def to_dict(driver):
+        return {
+            "last_name": driver.last_name,
+            "first_name": driver.first_name,
+            "patronymic": driver.patronymic,
+            "experience_years": driver.experience_years,
+        }
