@@ -1,94 +1,34 @@
-from driver import Driver
-from driver_mapper import DriverMapper
+from driver_repository import DriverRepository
 from json_storage import JsonStorage
 
 
 class Driver_rep_json:
     def __init__(self, file_path):
-        self.__storage = JsonStorage(file_path)
-        self.__drivers = {}
+        self.__repository = DriverRepository(JsonStorage(file_path))
 
     def read_all(self):
-        records = self.__storage.read()
-        drivers = {}
-
-        for record in records:
-            if not isinstance(record, dict):
-                raise ValueError("Запись должна быть словарём")
-
-            if set(record) != {"id", "driver"}:
-                raise ValueError("Запись должна содержать поля id и driver")
-
-            driver_id = record["id"]
-
-            if type(driver_id) is not int or driver_id <= 0:
-                raise ValueError("ID должен быть положительным целым числом")
-
-            if driver_id in drivers:
-                raise ValueError("ID водителей не должны повторяться")
-
-            drivers[driver_id] = Driver(record["driver"])
-
-        self.__drivers = drivers
+        self.__repository.read_all()
 
     def write_all(self):
-        records = []
+        self.__repository.write_all()
 
-        for driver_id, driver in self.__drivers.items():
-            records.append({
-                "id": driver_id,
-                "driver": DriverMapper.to_dict(driver),
-            })
-
-        self.__storage.write(records)
-
-    def get_count(self):
-        return len(self.__drivers)
     def get_by_id(self, driver_id):
-        if type(driver_id) is not int or driver_id <= 0:
-            raise ValueError("ID должен быть положительным целым числом")
-
-        if driver_id not in self.__drivers:
-            raise KeyError(f"Водитель с ID {driver_id} не найден")
-
-        return self.__drivers[driver_id]
-
-    def add(self, driver):
-        if not isinstance(driver, Driver):
-            raise TypeError("Необходимо передать объект Driver")
-
-        driver_id = max(self.__drivers, default=0) + 1
-        self.__drivers[driver_id] = driver
-
-        return driver_id
-
-    def replace(self, driver_id, driver):
-        self.get_by_id(driver_id)
-
-        if not isinstance(driver, Driver):
-            raise TypeError("Необходимо передать объект Driver")
-
-        self.__drivers[driver_id] = driver
-
-    def delete(self, driver_id):
-        self.get_by_id(driver_id)
-        del self.__drivers[driver_id]
-    def sort_by_last_name(self):
-        sorted_items = sorted(
-            self.__drivers.items(),
-            key=lambda item: item[1].last_name.casefold(),
-        )
-        self.__drivers = dict(sorted_items)
+        return self.__repository.get_by_id(driver_id)
 
     def get_k_n_short_list(self, k, n):
-        if type(k) is not int or k <= 0:
-            raise ValueError("Номер страницы должен быть положительным целым числом")
+        return self.__repository.get_k_n_short_list(k, n)
 
-        if type(n) is not int or n <= 0:
-            raise ValueError("Размер страницы должен быть положительным целым числом")
+    def sort_by_last_name(self):
+        self.__repository.sort_by_last_name()
 
-        start = (k - 1) * n
-        end = start + n
-        drivers = list(self.__drivers.values())[start:end]
+    def add(self, driver):
+        return self.__repository.add(driver)
 
-        return [DriverMapper.to_summary(driver) for driver in drivers]
+    def replace(self, driver_id, driver):
+        self.__repository.replace(driver_id, driver)
+
+    def delete(self, driver_id):
+        self.__repository.delete(driver_id)
+
+    def get_count(self):
+        return self.__repository.get_count()
