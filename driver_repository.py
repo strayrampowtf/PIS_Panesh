@@ -39,17 +39,6 @@ class DriverRepository:
 
         return self.__drivers[driver_id]
 
-    def get_k_n_short_list(self, k, n):
-        if type(k) is not int or k <= 0:
-            raise ValueError("Номер страницы должен быть положительным целым числом")
-
-        if type(n) is not int or n <= 0:
-            raise ValueError("Размер страницы должен быть положительным целым числом")
-
-        start = (k - 1) * n
-        drivers = list(self.__drivers.values())[start:start + n]
-        return [DriverMapper.to_summary(driver) for driver in drivers]
-
     def sort_by_last_name(self):
         sorted_items = sorted(
             self.__drivers.items(),
@@ -73,9 +62,44 @@ class DriverRepository:
         self.get_by_id(driver_id)
         del self.__drivers[driver_id]
 
-    def get_count(self):
-        return len(self.__drivers)
+    def get_count(self, *, min_experience=None):
+        return len(self.__select_drivers(min_experience))
 
+    def get_k_n_short_list(self, k, n, *, min_experience=None, sort_by=None):
+        if type(k) is not int or k <= 0:
+            raise ValueError("Номер страницы должен быть положительным целым числом")
+
+        if type(n) is not int or n <= 0:
+            raise ValueError("Размер страницы должен быть положительным целым числом")
+
+        if sort_by not in (None, "id", "last_name"):
+            raise ValueError("Доступна сортировка по id или last_name")
+
+        records = self.__select_drivers(min_experience)
+
+        if sort_by == "id":
+            records.sort(key=lambda item: item[0])
+        elif sort_by == "last_name":
+            records.sort(key=lambda item: (item[1].last_name.casefold(), item[0]))
+
+        start = (k - 1) * n
+        return [
+            DriverMapper.to_summary(driver)
+            for _, driver in records[start:start + n]
+        ]
+
+    def __select_drivers(self, min_experience):
+        records = list(self.__drivers.items())
+
+        if min_experience is None:
+            return records
+
+        Driver.validate_experience(min_experience)
+        return [
+            (driver_id, driver)
+            for driver_id, driver in records
+            if driver.experience_years >= min_experience
+        ]
     @staticmethod
     def __validate_id(driver_id):
         if type(driver_id) is not int or driver_id <= 0:
