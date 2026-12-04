@@ -1,50 +1,55 @@
+import os
 from pathlib import Path
-from tempfile import TemporaryDirectory
+
+import psycopg
 
 from driver import Driver
-from driver_rep_json import Driver_rep_json
-from driver_rep_yaml import Driver_rep_yaml
-
-
-def show_page(repository, page, size):
-    drivers = repository.get_k_n_short_list(page, size)
-    return ", ".join(str(driver) for driver in drivers) or "пусто"
-
-
-def demonstrate(repository_class, path):
-    repository = repository_class(path)
-    repository.read_all()
-    print(f"\n{path.suffix[1:].upper()}")
-    print("Записей при открытии:", repository.get_count())
-
-    petrov_id = repository.add(Driver("Петров;Пётр;;10"))
-    ivanov_id = repository.add(Driver("Иванов;Иван;Иванович;5"))
-    repository.add(Driver("Сидоров;Сергей;;7"))
-    print("После добавления:", show_page(repository, 1, 3))
-    print(f"Поиск по ID {petrov_id}:", repository.get_by_id(petrov_id))
-
-    repository.sort_by_last_name()
-    print("После сортировки, страница 1:", show_page(repository, 1, 2))
-    print("После сортировки, страница 2:", show_page(repository, 2, 2))
-
-    repository.replace(petrov_id, Driver("Смирнов;Алексей;;12"))
-    print(f"После замены, ID {petrov_id}:", repository.get_by_id(petrov_id))
-    print(f"Удаляем ID {ivanov_id}:", repository.get_by_id(ivanov_id).last_name)
-    repository.delete(ivanov_id)
-    repository.write_all()
-
-    loaded = repository_class(path)
-    loaded.read_all()
-    print("После записи и повторного чтения:", show_page(loaded, 1, 3))
-    print("Записей в файле:", loaded.get_count())
+from driver_rep_db import Driver_rep_DB
 
 
 def main():
-    with TemporaryDirectory() as directory:
-        root = Path(directory)
-        demonstrate(Driver_rep_json, root / "drivers.json")
-        demonstrate(Driver_rep_yaml, root / "drivers.yaml")
+    passfile = Path(os.environ["APPDATA"]) / "postgresql" / "pis_lab2.pgpass"
 
+    with psycopg.connect(
+        host="127.0.0.1",
+        port=5432,
+        dbname="pis_lab2",
+        user="postgres",
+        passfile=str(passfile),
+        connect_timeout=5,
+    ) as connection:
+        repository = Driver_rep_DB(connection)
+
+        with connection.transaction(force_rollback=True):
+            initial_count = repository.get_count()
+
+            first_id = repository.add(Driver("Иванов;Иван;Иванович;5"))
+            second_id = repository.add(Driver("Сидоров;Сергей;;7"))
+            assert repository.get_count() == initial_count + 2
+            print(f"Добавили ID {first_id} и {second_id}")
+
+            assert repository.get_by_id(first_id).last_name == "Иванов"
+            print(f"Поиск по ID {first_id}:", repository.get_by_id(first_id))
+
+            page = repository.get_k_n_short_list(1, 2)
+            assert len(page) == 2
+            print("Первая страница:", ", ".join(str(driver) for driver in page))
+
+            assert repository.get_k_n_short_list(initial_count + 3, 1) == []
+
+            repository.replace(first_id, Driver("Петров;Пётр;;10"))
+            assert repository.get_by_id(first_id).last_name == "Петров"
+            print(f"После замены ID {first_id}:", repository.get_by_id(first_id))
+
+            repository.delete(first_id)
+            assert repository.get_count() == initial_count + 1
+
+            try:
+                repository.get_by_id(first_id)
+            except KeyError:
+                print(f"Удаление ID {first_id} подтверждено")
+            else:
+                raise AssertionError("Запись осталась в базе")
 
 if __name__ == "__main__":
     main()
