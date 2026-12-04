@@ -87,31 +87,55 @@ class Driver_rep_DB:
 
                 if cursor.rowcount == 0:
                     raise KeyError(f"Водитель с ID {driver_id} не найден")
-    def get_count(self):
-        with self.__database.cursor() as cursor:
-            cursor.execute("SELECT COUNT(*) FROM drivers")
-            (count,) = cursor.fetchone()
-        return count
+    
 
-    def get_k_n_short_list(self, k, n):
+    def get_k_n_short_list(self, k, n, *, min_experience=None, sort_by="id"):
         if type(k) is not int or k <= 0:
             raise ValueError("Номер страницы должен быть положительным целым числом")
 
         if type(n) is not int or n <= 0:
             raise ValueError("Размер страницы должен быть положительным целым числом")
 
+        order_options = {
+            "id": "id",
+            "last_name": "last_name, id",
+        }
+
+        if sort_by not in order_options:
+            raise ValueError("Доступна сортировка по id или last_name")
+
+        order_by = order_options[sort_by]
+        where, parameters = self.__experience_filter(min_experience)
         offset = (k - 1) * n
 
         with self.__database.cursor() as cursor:
-           cursor.execute(
-               """
-               SELECT last_name, first_name, patronymic, experience_years
-               FROM drivers
-               ORDER BY id
-               LIMIT %s OFFSET %s
-               """,
-               (n, offset),
-           )
-           rows = cursor.fetchall()
+            cursor.execute(
+                f"""
+                SELECT last_name, first_name, patronymic, experience_years
+                FROM drivers
+                {where}
+                ORDER BY {order_by}
+                LIMIT %s OFFSET %s
+                """,
+                (*parameters, n, offset),
+            )
+            rows = cursor.fetchall()
 
         return [DriverMapper.to_summary(Driver(row)) for row in rows]
+
+    def get_count(self, *, min_experience=None):
+        where, parameters = self.__experience_filter(min_experience)
+
+        with self.__database.cursor() as cursor:
+            cursor.execute(f"SELECT COUNT(*) FROM drivers {where}", parameters)
+            (count,) = cursor.fetchone()
+
+        return count
+
+    @staticmethod
+    def __experience_filter(min_experience):
+        if min_experience is None:
+            return "", ()
+
+        Driver.validate_experience(min_experience)
+        return "WHERE experience_years >= %s", (min_experience,)
