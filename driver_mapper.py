@@ -3,7 +3,6 @@ import json
 from driver_summary import DriverSummary
 
 
-
 class DriverMapper:
     @staticmethod
     def to_fields(data):
@@ -26,9 +25,7 @@ class DriverMapper:
                 try:
                     experience_years = int(experience_text)
                 except ValueError:
-                    raise ValueError(
-                        "Стаж в строке должен быть целым числом"
-                    ) from None
+                    raise ValueError("Стаж в строке должен быть целым числом") from None
 
                 return last_name, first_name, patronymic, experience_years
 
@@ -41,9 +38,7 @@ class DriverMapper:
             }
 
             if set(data) != required_fields:
-                raise ValueError(
-                    "Данные должны содержать только четыре поля водителя"
-                )
+                raise ValueError("Данные должны содержать только четыре поля водителя")
 
             return (
                 data["last_name"],
@@ -58,10 +53,7 @@ class DriverMapper:
 
             return tuple(data)
 
-        raise TypeError(
-            "Ожидается строка, словарь, список или кортеж"
-        )
-
+        raise TypeError("Ожидается строка, словарь, список или кортеж")
 
     @staticmethod
     def to_summary(driver):
@@ -77,6 +69,7 @@ class DriverMapper:
             first_initial,
             patronymic_initial,
         )
+
     @staticmethod
     def to_dict(driver):
         return {

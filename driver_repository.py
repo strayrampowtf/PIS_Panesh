@@ -84,8 +84,7 @@ class DriverRepository:
 
         start = (k - 1) * n
         return [
-            DriverMapper.to_summary(driver)
-            for _, driver in records[start:start + n]
+            DriverMapper.to_summary(driver) for _, driver in records[start : start + n]
         ]
 
     def __select_drivers(self, min_experience):
@@ -100,6 +99,7 @@ class DriverRepository:
             for driver_id, driver in records
             if driver.experience_years >= min_experience
         ]
+
     @staticmethod
     def __validate_id(driver_id):
         if type(driver_id) is not int or driver_id <= 0:

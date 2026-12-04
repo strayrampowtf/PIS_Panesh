@@ -23,4 +23,3 @@ class DriverQueryDecorator:
 
     def delete(self, driver_id):
         return self.__repository.delete(driver_id)
-

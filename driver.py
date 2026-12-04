@@ -1,12 +1,11 @@
-
 from driver_mapper import DriverMapper
 from field_validator import FieldValidator
 
 
 class Driver:
     def __init__(self, data):
-        last_name, first_name, patronymic, experience_years = (
-            DriverMapper.to_fields(data)
+        last_name, first_name, patronymic, experience_years = DriverMapper.to_fields(
+            data
         )
 
         Driver.validate_last_name(last_name)

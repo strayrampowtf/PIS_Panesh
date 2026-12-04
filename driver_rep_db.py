@@ -1,6 +1,7 @@
 from driver import Driver
 from driver_mapper import DriverMapper
 
+
 class Driver_rep_DB:
     def __init__(self, database):
         self.__database = database
@@ -36,7 +37,6 @@ class Driver_rep_DB:
         )
 
         with self.__database.cursor() as cursor:
-
             cursor.execute(
                 """
                 INSERT INTO drivers
@@ -87,7 +87,6 @@ class Driver_rep_DB:
 
                 if cursor.rowcount == 0:
                     raise KeyError(f"Водитель с ID {driver_id} не найден")
-    
 
     def get_k_n_short_list(self, k, n, *, min_experience=None, sort_by="id"):
         if type(k) is not int or k <= 0:

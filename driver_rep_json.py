@@ -12,7 +12,6 @@ class Driver_rep_json:
     def write_all(self):
         self.__repository.write_all()
 
-
     def get_by_id(self, driver_id):
         return self.__repository.get_by_id(driver_id)
 
@@ -23,6 +22,7 @@ class Driver_rep_json:
 
     def get_count(self, *, min_experience=None):
         return self.__repository.get_count(min_experience=min_experience)
+
     def sort_by_last_name(self):
         self.__repository.sort_by_last_name()
 
@@ -34,5 +34,3 @@ class Driver_rep_json:
 
     def delete(self, driver_id):
         self.__repository.delete(driver_id)
-
-    

@@ -2,15 +2,13 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from driver_db_adapter import DriverDbAdapter
-from postgres_database import PostgresDatabase
-
 from driver import Driver
+from driver_db_adapter import DriverDbAdapter
+from driver_query_decorator import DriverQueryDecorator
 from driver_rep_db import Driver_rep_DB
 from driver_rep_json import Driver_rep_json
 from driver_rep_yaml import Driver_rep_yaml
-
-from driver_query_decorator import DriverQueryDecorator
+from postgres_database import PostgresDatabase
 
 
 def demonstrate_file_filter():
