@@ -21,14 +21,34 @@ def demonstrate_file_filter():
         ):
             path = root / filename
             repository = repository_class(path)
+            storage = "JsonStorage" if name == "JSON" else "YamlStorage"
+            print(f"\n=== {name} ===")
+            print(f"Временный файл: {path}")
+            print("1. Строка → Driver → add() → запись в памяти")
 
-            repository.add(Driver("Сидоров;Сергей;;15"))
-            repository.add(Driver("Иванов;Иван;;5"))
-            repository.add(Driver("Петров;Пётр;;10"))
+            driver_ids = []
+            for source in ("Сидоров;Сергей;;15", "Иванов;Иван;;5", "Петров;Пётр;;10"):
+                driver = Driver(source)
+                driver_id = repository.add(driver)
+                driver_ids.append(driver_id)
+                print(f"   {source!r} → ID {driver_id}: {driver}")
+
+            print(f"2. write_all() → DriverRepository → {storage}.write() → файл")
             repository.write_all()
+            print(path.read_text(encoding="utf-8").rstrip())
 
+            print(
+                f"3. read_all() → {storage}.read() → DriverRepository → объекты Driver"
+            )
             loaded = repository_class(path)
             loaded.read_all()
+            for driver_id in driver_ids:
+                driver = loaded.get_by_id(driver_id)
+                print(f"   get_by_id({driver_id}) → {type(driver).__name__}: {driver}")
+
+            print("4. DriverQueryDecorator → файловый репозиторий → DriverRepository")
+            print("   В памяти: стаж от 10 лет → сортировка по фамилии → страницы")
+
             filtered = DriverQueryDecorator(
                 loaded, min_experience=10, sort_by="last_name"
             )
@@ -43,20 +63,18 @@ def demonstrate_file_filter():
             assert [item.last_name for item in second_page] == ["Сидоров"]
             assert filtered.get_k_n_short_list(3, 1) == []
 
-            print(f"{name}, стаж от 10 лет: {count}")
-            print(f"Страница 1: {first_page[0]}")
-            print(f"Страница 2: {second_page[0]}")
+            print(f"   get_count() → {count} из {loaded.get_count()} записей")
+            print(f"   get_k_n_short_list(1, 1) → DriverSummary: {first_page[0]}")
+            print(f"   get_k_n_short_list(2, 1) → DriverSummary: {second_page[0]}")
 
 
 def main():
     demonstrate_file_filter()
-
+    print("\n=== PostgreSQL ===")
     passfile = Path(os.environ["APPDATA"]) / "postgresql" / "pis_lab2.pgpass"
-
     database = PostgresDatabase()
     assert database is PostgresDatabase()
     print("Singleton: оба вызова вернули один объект")
-
     database.connect(
         host="127.0.0.1",
         port=5432,
@@ -68,6 +86,7 @@ def main():
 
     try:
         repository = Driver_rep_DB(database)
+        print("Driver_rep_DB → PostgresDatabase.cursor() → SQL → PostgreSQL")
 
         with database.transaction(force_rollback=True):
             driver_id = repository.add(Driver("Иванов;Иван;Иванович;5"))
@@ -84,6 +103,8 @@ def main():
                 )
             )
 
+            print("DriverDbAdapter → DriverQueryDecorator → Driver_rep_DB")
+            print("SQL: фильтр от 10 лет → сортировка по фамилии → страница")
             initial_count = filtered_repository.get_count()
 
             database_repository.add(Driver("Сидоров;Сергей;;15"))

@@ -4,6 +4,7 @@ from json_storage import JsonStorage
 
 class Driver_rep_json:
     def __init__(self, file_path):
+
         self.__repository = DriverRepository(JsonStorage(file_path))
 
     def read_all(self):

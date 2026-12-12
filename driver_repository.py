@@ -1,7 +1,5 @@
 from driver import Driver
 from driver_mapper import DriverMapper
-
-
 class DriverRepository:
     def __init__(self, storage):
         self.__storage = storage
