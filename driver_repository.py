@@ -1,14 +1,24 @@
 from driver import Driver
 from driver_mapper import DriverMapper
+
+
 class DriverRepository:
-    def __init__(self, storage):
+    def __init__(self, storage=None):
         self.__storage = storage
         self.__drivers = {}
 
-    def read_all(self):
+    def __resolve_storage(self, storage):
+        if storage is None:
+            storage = self.__storage
+        if storage is None:
+            raise ValueError("Укажите хранилище")
+        return storage
+
+    def read_all(self, source=None):
+        source = self.__resolve_storage(source)
         drivers = {}
 
-        for record in self.__storage.read():
+        for record in source.read():
             if not isinstance(record, dict) or set(record) != {"id", "driver"}:
                 raise ValueError("Запись должна содержать поля id и driver")
 
@@ -22,12 +32,22 @@ class DriverRepository:
 
         self.__drivers = drivers
 
-    def write_all(self):
-        records = [
-            {"id": driver_id, "driver": DriverMapper.to_dict(driver)}
-            for driver_id, driver in self.__drivers.items()
-        ]
-        self.__storage.write(records)
+    def write_all(self, destination=None, *, ids=None):
+        destination = self.__resolve_storage(destination)
+        if ids is None:
+            ids = self.__drivers
+        records = []
+        seen = set()
+        for driver_id in ids:
+            driver = self.get_by_id(driver_id)
+            if driver_id in seen:
+                raise ValueError(f"ID {driver_id} повторяется")
+            seen.add(driver_id)
+            records.append({"id": driver_id, "driver": DriverMapper.to_dict(driver)})
+        destination.write(records)
+
+    def get_all(self):
+        return self.__drivers.copy()
 
     def get_by_id(self, driver_id):
         self.__validate_id(driver_id)

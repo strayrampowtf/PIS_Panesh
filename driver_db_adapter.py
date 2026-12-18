@@ -2,6 +2,12 @@ class DriverDbAdapter:
     def __init__(self, repository):
         self.__repository = repository
 
+    def read(self):
+        return self.__repository.fetch_records()
+
+    def write(self, records):
+        self.__repository.insert_records(records)
+
     def get_by_id(self, driver_id):
         return self.__repository.get_by_id(driver_id)
 

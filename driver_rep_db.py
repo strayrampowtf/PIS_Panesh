@@ -6,6 +6,23 @@ class Driver_rep_DB:
     def __init__(self, database):
         self.__database = database
 
+    def fetch_records(self):
+        with self.__database.cursor() as cursor:
+            cursor.execute(
+                "SELECT id, last_name, first_name, patronymic, experience_years "
+                "FROM drivers ORDER BY id"
+            )
+            fields = [column.name for column in cursor.description[1:]]
+            return [
+                {"id": row[0], "driver": dict(zip(fields, row[1:]))}
+                for row in cursor.fetchall()
+            ]
+
+    def insert_records(self, records):
+        with self.__database.transaction():
+            for record in records:
+                self.add(Driver(record["driver"]))
+
     def get_by_id(self, driver_id):
         if type(driver_id) is not int or driver_id <= 0:
             raise ValueError("ID должен быть положительным целым числом")
