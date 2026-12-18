@@ -4,14 +4,14 @@ from tempfile import TemporaryDirectory
 
 from psycopg import OperationalError
 
-from driver import Driver
-from driver_db_adapter import DriverDbAdapter
-from driver_query_decorator import DriverQueryDecorator
-from driver_rep_db import Driver_rep_DB
-from driver_repository import DriverRepository
-from json_storage import JsonStorage
-from postgres_database import PostgresDatabase
-from yaml_storage import YamlStorage
+from domain.driver import Driver
+from repositories.driver_db_adapter import DriverDbAdapter
+from repositories.driver_query_decorator import DriverQueryDecorator
+from repositories.driver_rep_db import Driver_rep_DB
+from repositories.driver_repository import DriverRepository
+from storage.json_storage import JsonStorage
+from storage.postgres_database import PostgresDatabase
+from storage.yaml_storage import YamlStorage
 
 
 def section(title):
@@ -60,7 +60,7 @@ def verify_saved_drivers(repository, destination, ids=None):
 
 
 def demonstrate_files(repository, root):
-    source = Path(__file__).with_name("drivers_test.json")
+    source = Path(__file__).resolve().parent / "data" / "drivers_test.json"
     json_file = JsonStorage(root / "drivers.json")
     yaml_file = YamlStorage(root / "drivers.yaml")
 
