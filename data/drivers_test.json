@@ -1,0 +1,11 @@
+[
+    {
+        "id": 1,
+        "driver": {
+            "last_name": "Иванов",
+            "first_name": "Иван",
+            "patronymic": null,
+            "experience_years": 5
+        }
+    }
+]
